@@ -1,7 +1,12 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
+from dotenv import load_dotenv
+import os
 
-engine = create_engine( "sqlite:///./producto.db")
+load_dotenv(dotenv_path = ".env")
+database_url = os.getenv("DATABASE_URL")
+
+engine = create_engine(database_url)
 
 SessionLocal = sessionmaker(
     autoflush = False,
