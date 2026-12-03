@@ -1,22 +1,29 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+//Documentacion Swagger
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
   app.setGlobalPrefix('api');
 
-  const config = new DocumentBuilder()
-    .setTitle('API Facturas')
-    .setDescription('Documentacion')
-    .setVersion('1.0.0')
-    .build();
+  const ENABLE_DOCS = process.env.ENVIRONMENT === 'development';
 
-  const document = SwaggerModule.createDocument(app, config);
+  if (ENABLE_DOCS) {
+    const config = new DocumentBuilder()
+      .setTitle('API Facturas')
+      .setDescription('Documentacion')
+      .setVersion('1.0.0')
+      .build();
 
-  SwaggerModule.setup('api/docs/facturas', app, document,{
-    jsonDocumentUrl: 'api/docs/facturas/openapi.json',
+    const document = SwaggerModule.createDocument(app, config);
+
+  SwaggerModule.setup('docs/facturas', app, document,{
+    useGlobalPrefix: false,
+    jsonDocumentUrl: '/docs/facturas/json',
   });
+}  
 
   await app.listen(process.env.PORT ?? 3003, '0.0.0.0'); //Admitir conexiones desde cualquier dirección IP
 }
