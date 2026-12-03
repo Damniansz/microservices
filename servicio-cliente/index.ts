@@ -1,6 +1,7 @@
 import fastify from "fastify";
-import {sequelize} from "./src/config/database";
+import { sequelize } from "./src/config/database";
 import { clienteRouter } from "./src/routes/cliente.routes";
+//Documentacion Swagger
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 
@@ -8,31 +9,35 @@ const app = fastify({
     logger: true
 });
 
-app.register(swagger, {
-    openapi: {
-        info: {
-            title: "API de Clientes",
-            description: "Documentación del microservicio de clientes",
-            version: "1.0.0",
+const ENABLE_DOCS = process.env.ENVIRONMENT === 'development';
+
+if (ENABLE_DOCS) {
+    await app.register(swagger, {
+        openapi: {
+            info: {
+                title: 'Servicio Cliente',
+                description: 'API para gestionar clientes',
+                version: '1.0.0',
+            },
         },
-    },
-});
+    });
 
-app.register(swaggerUi, {
-    routePrefix: "/api/docs/clientes",
-});
+    await app.register(swaggerUi, {
+        routePrefix: '/docs/clientes',
+    });
+}
 
-app.register(clienteRouter, {prefix: "/api"});
+app.register(clienteRouter, { prefix: "/api" });
 
-const PORT = Number (process.env.PORT) || 3001
+const PORT = Number(process.env.PORT) || 3001
 
 const iniciar = async () => {
-    try{
+    try {
         await sequelize.authenticate();
         await sequelize.sync();
 
         await app.listen({
-            port: PORT, 
+            port: PORT,
             host: "0.0.0.0" //Permitir todas las conexiones
         });
         console.log("Microservicio corriendo en el puerto: " + PORT);
