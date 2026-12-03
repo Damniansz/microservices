@@ -45,6 +45,7 @@ services:
       DB_PASSWORD: 123456
       DB_HOST: postgres
       PORT: 3001
+      ENVIRONMENT: ${ENVIRONMENT}
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,6 +60,7 @@ services:
     container_name: servicio-producto
     environment:
       DATABASE_URL: "sqlite:////app/data/producto.db"
+      ENVIRONMENT: ${ENVIRONMENT}
     volumes:
       - ./servicio-producto/data:/app/data
     networks:
@@ -75,6 +77,7 @@ services:
       PORT: 3003
       PRODUCTOS_URL: "http://servicio-producto:3002/api/productos"
       URL_CLIENTES: "http://servicio-cliente:3001/api/clientes"
+      ENVIRONMENT: ${ENVIRONMENT}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -94,7 +97,7 @@ services:
       CLIENTE_SERVICE_URL: "http://servicio-cliente:3001"
       PRODUCTO_SERVICE_URL: "http://servicio-producto:3002"
       FACTURA_SERVICE_URL: "http://servicio-factura:3003"
-      
+      ENVIRONMENT: ${ENVIRONMENT}
     depends_on:
       servicio-cliente:
         condition: service_started
