@@ -4,6 +4,7 @@ import { clienteRouter } from "./src/routes/cliente.routes";
 //Documentacion Swagger
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
+import jwt from "jsonwebtoken";
 
 const app = fastify({
     logger: true
@@ -26,6 +27,17 @@ if (ENABLE_DOCS) {
         routePrefix: '/docs/clientes',
     });
 }
+
+// No confiar en peticiones internas, toda ruta de la API exige un JWT válido
+app.addHook("onRequest", async (req, reply) => {
+    if (req.url.startsWith("/docs")) return;
+    try {
+        const token = (req.headers.authorization ?? "").replace(/^Bearer /, "");
+        jwt.verify(token, process.env.JWT_SECRET as string, { algorithms: ["HS256"] });
+    } catch {
+        return reply.code(401).send({ error: "Token inválido o ausente" });
+    }
+});
 
 app.register(clienteRouter, { prefix: "/api" });
 
