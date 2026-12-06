@@ -75,8 +75,8 @@ services:
     environment:
       DATABASE_URL: "mongodb://mongodb:27017/factura"
       PORT: 3003
-      PRODUCTOS_URL: "http://servicio-producto:3002/api/productos"
-      URL_CLIENTES: "http://servicio-cliente:3001/api/clientes"
+      PRODUCTOS_URL: "http://servicio-producto:3002/api/productos/"
+      CLIENTES_URL: "http://servicio-cliente:3001/api/clientes/"
       ENVIRONMENT: ${ENVIRONMENT}
     depends_on:
       mongodb:
