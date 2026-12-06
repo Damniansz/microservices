@@ -24,6 +24,14 @@ export const crearCliente = async (data: any) => {
     if (typeof data.nombre !== "string" || !data.nombre.trim()) {
         throw Error("El nombre es obligatorio");
     }
+        if (typeof data.correo !== "string" || !data.correo.trim()) {
+        throw Error("El correo es obligatorio");
+    }
+
+    // Control de duplicidad del correo
+    if (await Cliente.findOne({ where: { correo: data.correo.trim() } })) {
+        throw Error("El correo ya está registrado");
+    }
 
     if (typeof data.direccion !== "string" || !data.direccion.trim()) {
         throw Error("La dirección es obligatoria");
@@ -43,6 +51,7 @@ export const crearCliente = async (data: any) => {
     const cliente = await Cliente.create({
         nombre: data.nombre.trim(),
         direccion: data.direccion.trim(),
+        correo: data.correo.trim(),
         telefono: data.telefono.trim(),
     });
 

@@ -36,7 +36,7 @@ export const clienteRouter = (app: FastifyInstance) => {
         }
     });
 
-    app.put("/clientes/:id", async (req, res) => {
+    app.patch("/clientes/:id", async (req, res) => {
         try {
             const { id } = req.params as any;
             const cliente = req.body;

@@ -8,13 +8,21 @@ const Cliente = sequelize.define("Cliente", {
         autoIncrement: true
     },
     nombre: {
-        type: DataTypes.STRING
+        type: DataTypes.STRING(100),
+        allowNull: false
+    },
+    correo:{
+        type: DataTypes.STRING(120),
+        allowNull: false,
+        unique: true
     },
     direccion: {
-        type: DataTypes.STRING
+        type: DataTypes.STRING(150),
+        allowNull: true
     },
     telefono: {
-        type: DataTypes.STRING
+        type: DataTypes.STRING,
+        allowNull: true
     }
 }, {
     tableName: "cliente",
