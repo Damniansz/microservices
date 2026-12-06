@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from config.database import obtener_db
-from schemas.producto import ProductoCreate, ProductoResponse
+from schemas.producto import ProductoCreate, ProductoResponse, ProductoUpdate
 from controllers import producto_controller
 
 router = APIRouter(
@@ -29,15 +29,15 @@ def registrar_producto(producto: ProductoCreate, db: Session = Depends(obtener_d
     return producto_controller.crear_producto(db, producto)
 
 #Modificar producto
-@router.put("/{codigo}", response_model=ProductoResponse)
-def actualizar_producto(codigo: int, producto: ProductoCreate, db: Session = Depends(obtener_db)):
+@router.patch("/{codigo}", response_model=ProductoResponse)
+def actualizar_producto(codigo: int, producto: ProductoUpdate, db: Session = Depends(obtener_db)):
     producto_actualizado = producto_controller.actualizar_producto(db, codigo, producto)
     if not producto_actualizado:
         raise HTTPException(400,"Producto no encontrado")
     return producto_actualizado
 
 #Borrar producto
-@router.delete("/{codigo}", response_model=ProductoResponse)
+@router.delete("/{codigo}")
 def borrar_producto(codigo: int, db: Session = Depends(obtener_db)):
     producto_eliminado = producto_controller.eliminar_producto(db, codigo)
     if not producto_eliminado:

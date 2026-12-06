@@ -30,10 +30,8 @@ def actualizar_producto(db: Session, codigo: int, producto: ProductoCreate):
         return None
 
     # Actualizar los campos del producto existente con los nuevos valores
-    producto_existente.nombre = producto.nombre
-    producto_existente.descripcion = producto.descripcion
-    producto_existente.precio = producto.precio
-    producto_existente.stock = producto.stock
+    for campo, valor in producto.model_dump(exclude_unset=True).items():
+        setattr(producto_existente, campo, valor)
 
     db.commit()
 
