@@ -23,5 +23,6 @@ def  obtener_db():
         yield db
     except:
         print("Ocurrio un error en la captura de datos")
+        raise
     finally:
         db.close()
