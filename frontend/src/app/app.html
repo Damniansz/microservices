@@ -1,0 +1,22 @@
+@if (auth.sesion(); as sesion) {
+  <header>
+    <strong>Sistema de Facturación</strong>
+    <nav>
+      <a routerLink="/clientes" routerLinkActive="activo">Clientes</a>
+      <a routerLink="/productos" routerLinkActive="activo">Productos</a>
+      <a routerLink="/facturas" routerLinkActive="activo">Facturas</a>
+    </nav>
+    <span>{{ sesion.usuario }} ({{ sesion.rol }})</span>
+    <button class="secundario" (click)="auth.logout()">Cerrar sesión</button>
+  </header>
+}
+
+@if (notificacion.mensaje(); as mensaje) {
+  <p class="alerta" [class.error]="mensaje.tipo === 'error'" [class.ok]="mensaje.tipo === 'ok'">
+    {{ mensaje.texto }}
+  </p>
+}
+
+<main>
+  <router-outlet />
+</main>
