@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: cliente
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: "123456"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -17,7 +17,6 @@ services:
       retries: 5
       start_period: 30s
     restart: unless-stopped
-      
 
   mongodb:
     image: mongo:8
@@ -42,9 +41,10 @@ services:
     environment:
       DB_NAME: cliente
       DB_USERNAME: postgres
-      DB_PASSWORD: 123456
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
       DB_HOST: postgres
       PORT: 3001
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET en .env}
       ENVIRONMENT: ${ENVIRONMENT}
     depends_on:
       postgres:
@@ -60,6 +60,7 @@ services:
     container_name: servicio-producto
     environment:
       DATABASE_URL: "sqlite:////app/data/producto.db"
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET en .env}
       ENVIRONMENT: ${ENVIRONMENT}
     volumes:
       - ./servicio-producto/data:/app/data
@@ -77,6 +78,7 @@ services:
       PORT: 3003
       PRODUCTOS_URL: "http://servicio-producto:3002/api/productos/"
       CLIENTES_URL: "http://servicio-cliente:3001/api/clientes/"
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET en .env}
       ENVIRONMENT: ${ENVIRONMENT}
     depends_on:
       mongodb:
@@ -97,6 +99,10 @@ services:
       CLIENTE_SERVICE_URL: "http://servicio-cliente:3001"
       PRODUCTO_SERVICE_URL: "http://servicio-producto:3002"
       FACTURA_SERVICE_URL: "http://servicio-factura:3003"
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET en .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD en .env}
+      USUARIO_PASSWORD: ${USUARIO_PASSWORD:?Defina USUARIO_PASSWORD en .env}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:4200}
       ENVIRONMENT: ${ENVIRONMENT}
     depends_on:
       servicio-cliente:
@@ -108,6 +114,20 @@ services:
     networks:
       - microservices-network
     restart: unless-stopped
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      api-gateway:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
 networks:
   microservices-network:
     driver: bridge
