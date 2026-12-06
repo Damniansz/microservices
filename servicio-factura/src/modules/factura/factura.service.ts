@@ -24,7 +24,20 @@ export class FacturaService {
 
         await this.clienteServicioService.validar(data.cod_cliente);
 
-        return db.orm.Factura.create({ ...data, fecha: new Date(data.fecha) });
+        // Comprueba que cada producto exista y calcula su subtotal
+        const detalles: DetalleFactura[] = [];
+        for (const d of data.detalles_factura ?? []) {
+            detalles.push({ ...d, subtotal: await this.calcularSubtotal(d.cantidad, d.cod_producto) });
+        }
+        const descuento = data.descuento ?? 0;
+
+        return db.orm.Factura.create({
+            ...data,
+            fecha: new Date(data.fecha),
+            descuento,
+            detalles_factura: detalles,
+            ...this.totales(detalles, descuento),
+        });
     }
 
     //Listar todas las facturas
@@ -67,7 +80,8 @@ export class FacturaService {
         const factura = await this.consultar(codigo);
         const subtotal = await this.calcularSubtotal(detalle.cantidad, detalle.cod_producto);
 
-        return db.orm.Factura.where({codigo}).update({detalles_factura:[...factura.detalles_factura,{...detalle, subtotal}]});
+        const detalles = [...factura.detalles_factura, { ...detalle, subtotal }];
+        return db.orm.Factura.where({ codigo }).update({ detalles_factura: detalles, ...this.totales(detalles, factura.descuento) });
     }
 
     // Actualizar detalle: PATCH
@@ -87,7 +101,7 @@ export class FacturaService {
         const subtotal = await this.calcularSubtotal(cantidad, detalle.cod_producto);
 
         const detalles = factura.detalles_factura.map(d => d.codigo === detalleCodigo ? { ...d, cantidad, subtotal } : d);
-        await db.orm.Factura.where({ codigo }).update({ detalles_factura: detalles });
+        await db.orm.Factura.where({ codigo }).update({ detalles_factura: detalles, ...this.totales(detalles, factura.descuento) });
 
         return this.consultar(codigo);
     }
@@ -95,18 +109,22 @@ export class FacturaService {
     // Eliminar detalle
     async eliminarDetalle(codigo: string, codigoDetalle: number) {
         const factura = await this.consultar(codigo);
-        const detalle = factura.detalles_factura.filter(d => d.codigo !== codigoDetalle);
-
-        if (!detalle){
+        if (!factura.detalles_factura.some(d => d.codigo === codigoDetalle)) {
             throw new NotFoundException("Detalle de factura no encontrado");
         }
-
-        return db.orm.Factura.where({ codigo }).update({ detalles_factura: factura.detalles_factura.filter(d => d.codigo !== codigoDetalle) });
+        const detalles = factura.detalles_factura.filter(d => d.codigo !== codigoDetalle);
+        return db.orm.Factura.where({ codigo }).update({ detalles_factura: detalles, ...this.totales(detalles, factura.descuento) });
     }
 
     public async calcularSubtotal(cantidad: number, cod_producto: number,): Promise<number> {
         const producto = await this.productoClienteService.consultar(cod_producto);
         return cantidad * producto.precio;
     }
-
+        // IVA 15 %
+    private totales(detalles: DetalleFactura[], descuento = 0) {
+        const r = (n: number) => Math.round(n * 100) / 100;
+        const total = r(detalles.reduce((suma, d) => suma + d.subtotal, 0));
+        const iva = r((total - descuento) * 0.15);
+        return { total, iva, total_a_pagar: r(total - descuento + iva) };
+    }
 }
